@@ -1,0 +1,45 @@
+name: test_MambaIR_lightSR_x4_local
+model_type: MambaIRModel
+scale: 4
+num_gpu: 1
+manual_seed: 10
+
+datasets:
+  test_1:
+    name: Set5
+    type: PairedImageDataset
+    dataroot_gt: /home/kathebeserra/MambaIR/datasets/SR/Set5/HR
+    dataroot_lq: /home/kathebeserra/MambaIR/datasets/SR/Set5/LR_bicubic/X4
+    filename_tmpl: '{}x4'
+    io_backend:
+      type: disk
+
+network_g:
+  type: MambaIR
+  upscale: 4
+  in_chans: 3
+  img_size: 64
+  img_range: 1.
+  d_state: 10
+  depths: [6, 6, 6, 6]
+  embed_dim: 60
+  mlp_ratio: 1.2
+  upsampler: 'pixelshuffledirect'
+  resi_connection: '1conv'
+
+path:
+  pretrain_network_g: /home/kathebeserra/MambaIR/experiments/pretrained_models/MambaIR_light4.pth
+  strict_load_g: true
+
+val:
+  save_img: true
+  suffix: ~
+  metrics:
+    psnr:
+      type: calculate_psnr
+      crop_border: 4
+      test_y_channel: true
+    ssim:
+      type: calculate_ssim
+      crop_border: 4
+      test_y_channel: true
